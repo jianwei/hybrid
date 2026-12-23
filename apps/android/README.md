@@ -1,6 +1,6 @@
 # Android 宿主 App
 
-`HybridApp` 是加载 `apps/taro` React Native 内容的原生 Android 宿主，最低支持 Android 5.0（API 21），目标 API 34，应用 ID `com.tuniu.hybrid`。原生入口按 RN 0.72 的 `ReactNativeHost` 与 Expo SDK 49 接入，使用 RN 0.72.5、Expo 49 和 Hermes，关闭新架构，不使用 Flipper。
+`HybridApp` 是加载 `apps/taro` React Native 内容的原生 Android 宿主，最低支持 Android 5.0（API 21），目标 API 34，应用 ID `com.jianwei.hybrid`。原生入口按 RN 0.72 的 `ReactNativeHost` 与 Expo SDK 49 接入，使用 RN 0.72.5、Expo 49 和 Hermes，关闭新架构，不使用 Flipper。
 
 RN 0.72.5 适配约束、首次切换清理步骤与验证范围见 [迁移验证](../../docs/react-native-0.72.5-migration.md)。
 
@@ -56,18 +56,20 @@ pnpm build:android     # 仅编译 JS bundle 与资源
 pnpm build:android:apk # 包含上面的 bundle 构建，再生成 Release APK
 ```
 
-`build:android` 编译 `apps/taro` 页面，输出仓库根目录 `dist/rn/android/index.android.bundle` 和静态资源。`build:android:apk` 先更新 bundle，再调用 Gradle 生成 `dist/rn/android/app/release/HybridApp.apk`；Release 内嵌 RN bundle，不需要 Metro。Release 沿用模板的调试签名，正式分发前需替换为自己的 keystore 并配置签名。修改页面后需重新生成 bundle，再构建 Release；生成文件不提交。
+`build:android` 编译 `apps/taro` 页面，在 `dist/rn/android/` 输出基础包 `index.android.bundle`、`pages/<id>.js`、静态资源和 `manifest.json`。`build:android:apk` 先更新这些文件，再调用 Gradle 生成 `dist/rn/android/app/release/HybridApp.apk`。Release 启动时读取内嵌基础包，首次挂载页面时由 `HybridPageLoader` 执行对应的内嵌分包，可离线运行。Release 沿用模板的调试签名，正式分发前需替换为自己的 keystore 并配置签名。修改页面后需重新生成 bundle，再构建 Release。生成文件不提交。
 
 ## 工程与配置
 
 - `settings.gradle`：monorepo 适配——创建 `node_modules` 软链、应用仓库内 `native_modules.gradle`、Expo 模块自动链接（`searchPaths` 指向 `apps/taro/node_modules`）、引入 RN Gradle Plugin。
 - `scripts/native_modules.gradle`：`@react-native-community/cli-platform-android` 11.3.7 副本（去除行尾空格），唯一改动是以 `apps/taro` 为 JS 根执行 `react-native config`（对应 iOS Podfile 的 `Dir.chdir(taro_root)`）。
 - `app/build.gradle`：`react {}` 指定 `root` / `reactNativeDir` / `codegenDir` / `entryFile` 到 `apps/taro`；签名、ABI 与构建类型。
-- `app/src/main/java/com/tuniu/hybrid/MainActivity.kt`：RN 模块名（与 `rn.appName` 一致）。
-- `app/src/main/java/com/tuniu/hybrid/MainApplication.kt`：RN 初始化、Expo `ReactNativeHostWrapper`、Hermes 开关。
+- `app/src/main/java/com/jianwei/hybrid/MainActivity.kt`：RN 模块名（与 `rn.appName` 一致）。
+- `app/src/main/java/com/jianwei/hybrid/MainApplication.kt`：RN 初始化、Expo `ReactNativeHostWrapper`、Hermes 开关。
+- `app/src/main/java/com/jianwei/hybrid/HybridPageLoaderModule.kt`：在当前 RN 实例执行 APK 中的页面分包。
 - `scripts/dev-app.mjs`：启动 Metro、构建最新 Debug App，并安装运行到模拟器。
 - `scripts/build-apk.sh`：构建 Release APK，并同步到根 `dist/rn/android/app/release/`。
-- `../taro/config/index.ts`：`rn.appName: HybridApp` 和 bundle 输出位置。
+- `../taro/config/index.ts`：`rn.appName: HybridApp` 和 Taro CLI 独立单包配置。
+- `../taro/rn-build.js`：生产基础包、页面分包与资源清单的输出位置。
 - `../taro/react-native.config.js`：RN CLI 定位原生宿主。
 
 启动图标为脚本生成的纯色占位图，正式产品需要替换 `app/src/main/res/mipmap-*/` 下的图标。宿主仅声明模板自带权限（相机、录音、存储、振动等）；后续裁剪或新增业务权限时在 `AndroidManifest.xml` 调整，并在真机验证。

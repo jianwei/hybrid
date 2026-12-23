@@ -3,6 +3,7 @@ const { existsSync } = require('node:fs')
 const { mergeConfig } = require('@react-native/metro-config')
 const { getMetroConfig } = require('@tarojs/rn-supporter')
 const { createHarmonyMetroConfig } = require('@react-native-oh/react-native-harmony/metro.config')
+const { configurePageSplitting } = require('./rn-page-serializer')
 
 const harmony = createHarmonyMetroConfig({ reactNativeHarmonyPackageName: '@react-native-oh/react-native-harmony' })
 const aliases = {
@@ -53,7 +54,7 @@ async function createConfig() {
     ...harmony,
     resolver: { ...harmony.resolver, resolveRequest: resolveHarmony }
   })
-  return mergeConfig(base, adapted, {
+  return configurePageSplitting(mergeConfig(base, adapted, {
     projectRoot: __dirname,
     transformer: {
       assetPlugins: [...(base.transformer.assetPlugins ?? []),
@@ -61,6 +62,6 @@ async function createConfig() {
     },
     resolver: { platforms: ['ios', 'android', 'native', 'harmony'], nodeModulesPaths: [path.join(__dirname, 'node_modules')], blockList: base.resolver.blockList },
     maxWorkers: 4
-  })
+  }))
 }
 module.exports = createConfig()

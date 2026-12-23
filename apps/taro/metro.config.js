@@ -1,6 +1,7 @@
 const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config')
 const { getMetroConfig } = require('@tarojs/rn-supporter')
 const path = require('node:path')
+const { configurePageSplitting } = require('./rn-page-serializer')
 
 const repoRoot = path.resolve(__dirname, '../..')
 
@@ -22,7 +23,7 @@ const config = {
   watchFolders: [repoRoot],
   resolver: {
     unstable_enableSymlinks: true,
-    // 仅排除仓库根的构建缓存与交付目录（原生构建频繁改写，监视会导致 Metro watcher 崩溃），
+    // 仅排除仓库根的构建缓存与交付目录，
     // 不能误伤 node_modules 内合法的 dist 目录。
     blockList: [
       new RegExp(`^${escapeRegExp(repoRoot)}/\\.cache/`),
@@ -40,7 +41,7 @@ const config = {
  * @returns {Promise<import('metro-config').MetroConfig>} Metro 配置
  */
 async function createMetroConfig() {
-  return mergeConfig(getDefaultConfig(__dirname), await getMetroConfig(), config)
+  return configurePageSplitting(mergeConfig(getDefaultConfig(__dirname), await getMetroConfig(), config))
 }
 
 module.exports = createMetroConfig()

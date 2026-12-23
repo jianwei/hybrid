@@ -4,6 +4,10 @@
   "scripts": {
     "dev:h5": "pnpm --filter taro run dev:h5",
     "dev:weapp": "pnpm --filter taro run dev:weapp",
+    "build": "node scripts/build.mjs",
+    "build:rn": "node scripts/build.mjs rn",
+    "test": "node --test \"__tests__/**/*.test.cjs\"",
+    "test:rn": "node --test __tests__/apps/taro/rn-page-serializer.integration.cjs",
     "build:h5": "pnpm --filter taro run build:h5",
     "build:weapp": "pnpm --filter taro run build:weapp",
     "build:harmony": "pnpm --filter taro run build:harmony",

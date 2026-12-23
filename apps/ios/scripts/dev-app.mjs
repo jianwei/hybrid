@@ -9,8 +9,6 @@ const iosDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const repoDir = resolve(iosDir, '../..')
 const cacheDir = resolve(repoDir, '.cache/ios')
 const derivedData = resolve(cacheDir, 'DerivedData')
-const outputDir = resolve(repoDir, 'dist/ios/app/Debug-iphonesimulator')
-const appPath = resolve(outputDir, 'HybridApp.app')
 const childGroups = new Set()
 let stopping = false
 
@@ -154,13 +152,13 @@ async function main() {
     await run('xcodebuild', [
       '-workspace', resolve(iosDir, 'HybridApp.xcworkspace'), '-scheme', 'HybridApp',
       '-configuration', 'Debug', '-sdk', 'iphonesimulator', '-destination', `id=${device.udid}`,
-      '-derivedDataPath', derivedData, 'CODE_SIGNING_ALLOWED=NO', 'build'
+      '-derivedDataPath', derivedData, '-xcconfig', resolve(iosDir, 'BuildPaths.xcconfig'),
+      `HYBRID_SOURCE_ROOT=${repoDir}`, 'CODE_SIGNING_ALLOWED=NO', 'build'
     ], { stdio: ['ignore', logFile.fd, logFile.fd] })
   } finally {
     await logFile.close()
   }
-  await mkdir(appPath, { recursive: true })
-  await run('/usr/bin/rsync', ['-a', '--delete', `${derivedData}/Build/Products/Debug-iphonesimulator/HybridApp.app/`, `${appPath}/`])
+  const appPath = await run('sh', [resolve(iosDir, 'scripts/copy-simulator-app.sh'), 'Debug'])
   const bundleId = await run('/usr/libexec/PlistBuddy', ['-c', 'Print :CFBundleIdentifier', resolve(appPath, 'Info.plist')])
   await run('xcrun', ['simctl', 'install', device.udid, appPath])
   await run('xcrun', ['simctl', 'launch', '--terminate-running-process', device.udid, bundleId], { stdio: 'inherit' })

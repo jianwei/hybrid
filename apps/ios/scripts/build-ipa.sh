@@ -64,6 +64,8 @@ xcodebuild \
   -sdk iphoneos \
   -destination 'generic/platform=iOS' \
   -derivedDataPath "$cache_dir/DerivedData-device" \
+  -xcconfig "$ios_dir/BuildPaths.xcconfig" \
+  "HYBRID_SOURCE_ROOT=$repo_dir" \
   -archivePath "$archive_path" \
   "$@" \
   archive
@@ -90,11 +92,11 @@ xcodebuild -exportArchive \
 
 set -- "$export_path"/*.ipa
 if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
-  printf '%s\n' 'Xcode 未导出唯一的 IPA，未更新 dist/ios/ipa。' >&2
+  printf '%s\n' 'Xcode 未导出唯一的 IPA，未更新 dist/rn/ios/ipa。' >&2
   exit 1
 fi
 
-output_dir="$repo_dir/dist/ios"
+output_dir="$repo_dir/dist/rn/ios"
 ipa_delivery_dir="$staging_dir/ipa"
 mkdir -p "$ipa_delivery_dir"
 cp "$1" "$ipa_delivery_dir/"

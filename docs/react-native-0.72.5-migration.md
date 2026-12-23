@@ -33,8 +33,8 @@ Release 原生编译使用 `apps/ios/scripts/build-app.sh` 与 `apps/android/scr
 
 产物路径：
 
-- iOS Debug：`dist/ios/app/Debug-iphonesimulator/HybridApp.app`
-- iOS Release：`dist/ios/app/Release-iphonesimulator/HybridApp.app`
+- iOS Debug：`dist/rn/ios/app/Debug-iphonesimulator/HybridApp.app`
+- iOS Release：`dist/rn/ios/app/Release-iphonesimulator/HybridApp.app`
 - Android Debug：`dist/rn/android/app/debug/HybridApp-debug.apk`
 - Android Release：`dist/rn/android/app/release/HybridApp.apk`
 

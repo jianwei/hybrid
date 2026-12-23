@@ -1,18 +1,19 @@
 import { spawn } from 'node:child_process'
-import { access, copyFile, cp, mkdir, open, rename, rm } from 'node:fs/promises'
+import { access, copyFile, cp, mkdir, mkdtemp, open, rename, rm } from 'node:fs/promises'
 import { createServer } from 'node:net'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
+import { publishRnBuild } from '../../taro/rn-build.js'
 
 const hostDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const repoDir = resolve(hostDir, '../..')
 const taroDir = join(repoDir, 'apps/taro')
 const cacheDir = join(repoDir, '.cache/harmony-rn')
-const bundleDir = join(repoDir, 'dist/harmony-rn/bundle')
+const bundleDir = join(repoDir, 'dist/rn/harmony/bundle')
 const rawfileDir = join(hostDir, 'entry/src/main/resources/rawfile')
-const bundleName = 'com.tuniu.hybrid.rn'
+const bundleName = 'com.jianwei.hybrid.rn'
 const port = 8081
 const children = new Set()
 const abort = new AbortController()
@@ -128,16 +129,20 @@ async function findClt() {
  * @returns {Promise<void>} 全部产物生成后完成。
  */
 async function bundle(extraArgs = []) {
-  const staging = join(cacheDir, 'bundle-staging')
-  await rm(staging, { recursive: true, force: true })
-  await mkdir(staging, { recursive: true })
-  await run('pnpm', ['exec', 'react-native', 'bundle', '--config', 'metro.harmony.config.js',
-    '--platform', 'harmony', '--dev', 'false', '--entry-file', 'index.js',
-    '--bundle-output', join(staging, 'bundle.harmony.js'), '--assets-dest', staging, ...extraArgs],
-  { cwd: taroDir, env: { ...process.env, NODE_ENV: 'production', TARO_ENV: 'rn' } })
-  await mkdir(dirname(bundleDir), { recursive: true })
-  await rm(bundleDir, { recursive: true, force: true })
-  await rename(staging, bundleDir)
+  await mkdir(cacheDir, { recursive: true })
+  const staging = await mkdtemp(join(cacheDir, 'bundle-'))
+  const stagingBundle = join(staging, 'bundle')
+  try {
+    await mkdir(stagingBundle)
+    await run('pnpm', ['exec', 'react-native', 'bundle', '--config', 'metro.harmony.config.js',
+      '--platform', 'harmony', '--dev', 'false', '--entry-file', 'index.js',
+      '--bundle-output', join(stagingBundle, 'bundle.harmony.js'), '--assets-dest', stagingBundle, ...extraArgs],
+    { cwd: taroDir, env: { ...process.env, NODE_ENV: 'production', TARO_ENV: 'rn',
+      HYBRID_RN_CHUNK_DIR: join(stagingBundle, 'pages') } })
+    await publishRnBuild('harmony', staging)
+  } finally {
+    await rm(staging, { recursive: true, force: true })
+  }
 }
 
 /**
@@ -165,7 +170,7 @@ async function build(clt, mode) {
     await run(join(clt, 'bin/hvigorw'), ['assembleHap', '--mode', 'module', '-p', 'product=default',
       '-p', `buildMode=${mode}`, '--no-daemon'], { env, stdio: ['ignore', log.fd, log.fd] })
   } finally { await log.close() }
-  const outputDir = join(repoDir, 'dist/harmony-rn/app', mode)
+  const outputDir = join(repoDir, 'dist/rn/harmony/app', mode)
   await mkdir(outputDir, { recursive: true })
   const hap = join(outputDir, `HybridApp-${mode}.hap`)
   const stagedHap = `${hap}.tmp`

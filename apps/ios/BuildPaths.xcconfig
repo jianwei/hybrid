@@ -1,0 +1,5 @@
+// 对宿主及 Pods 使用相同的源码路径映射，避免将开发机目录写入断言和文件名。
+OTHER_CFLAGS = $(inherited) "-fmacro-prefix-map=$(HYBRID_SOURCE_ROOT)=."
+OTHER_CPLUSPLUSFLAGS = $(inherited) "-fmacro-prefix-map=$(HYBRID_SOURCE_ROOT)=."
+// Swift 5 的 #file 默认含绝对路径，使用模块名和文件名，保留调试符号中的真实源码位置。
+OTHER_SWIFT_FLAGS = $(inherited) -enable-upcoming-feature ConciseMagicFile

@@ -1,6 +1,6 @@
 # HarmonyOS 宿主 App
 
-`HybridApp` 是承载 `apps/taro` 编译内容的鸿蒙原生宿主（Stage 模型，最低兼容 API 14），包名 `com.tuniu.hybrid`。采用 Taro 官方 C-API 方案（`@tarojs/plugin-platform-harmony-cpp`，与京东 App 纯血鸿蒙同路线）：Taro 页面经 Vite 编译为 ArkTS/C-API 运行时代码，注入本工程的 `entry` HAP，与 RN 链路（iOS/Android 宿主）互不相关。
+`HybridApp` 是承载 `apps/taro` 编译内容的鸿蒙原生宿主（Stage 模型，最低兼容 API 14），包名 `com.jianwei.hybrid`。采用 Taro 官方 C-API 方案（`@tarojs/plugin-platform-harmony-cpp`，与京东 App 纯血鸿蒙同路线）：Taro 页面经 Vite 编译为 ArkTS/C-API 运行时代码，注入本工程的 `entry` HAP，与 RN 链路（iOS/Android 宿主）互不相关。
 
 ## 首次安装
 
@@ -44,7 +44,7 @@ Emulator -list                                        # 列出已创建的模拟
 Emulator -start HybridOS_Phone                        # 后台启动（带窗口；追加 -noWindow 可无窗口运行）
 hdc list targets                                      # 确认设备上线（hdc 在 sdk/default/openharmony/toolchains/）
 hdc install -r dist/harmony/app/HybridApp-debug.hap   # 安装/覆盖安装
-hdc shell aa start -b com.tuniu.hybrid -a app -m default   # 拉起应用
+hdc shell aa start -b com.jianwei.hybrid -a app -m default   # 拉起应用
 hdc shell snapshot_display -f /data/local/tmp/screen.jpeg  # 截图（后缀必须 .jpeg）
 ```
 

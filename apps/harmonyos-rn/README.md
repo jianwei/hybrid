@@ -1,6 +1,6 @@
 # HarmonyOS React Native 宿主
 
-`apps/harmonyos-rn` 是独立的 Stage / RNOH 宿主，包名 `com.tuniu.hybrid.rn`，加载 `apps/taro/src` 的共享页面，注册名 `HybridApp`。已有 `apps/harmonyos` 继续提供 Taro `harmony_cpp` 链路，两者可同时安装。
+`apps/harmonyos-rn` 是独立的 Stage / RNOH 宿主，包名 `com.jianwei.hybrid.rn`，加载 `apps/taro/src` 的共享页面，注册名 `HybridApp`。已有 `apps/harmonyos` 继续提供 Taro `harmony_cpp` 链路，两者可同时安装。
 
 ## 环境与安装
 
@@ -54,13 +54,14 @@ pnpm build:harmony:rn:app           # 更新 bundle 并构建内嵌资源的 Rel
 
 | 内容 | 路径 |
 | --- | --- |
-| JS 与图片资源 | `dist/harmony-rn/bundle/` |
-| Debug HAP | `dist/harmony-rn/app/debug/HybridApp-debug.hap` |
-| Release HAP | `dist/harmony-rn/app/release/HybridApp-release.hap` |
+| 基础包、页面分包和图片资源 | `dist/rn/harmony/bundle/` |
+| 文件清单 | `dist/rn/harmony/manifest.json` |
+| Debug HAP | `dist/rn/harmony/app/debug/HybridApp-debug.hap` |
+| Release HAP | `dist/rn/harmony/app/release/HybridApp-release.hap` |
 | 日志及 bundle 暂存 | `.cache/harmony-rn/` |
 | CLI 强制的原生中间目录 | 宿主 `.hvigor/`、`entry/build/`、`entry/.cxx/`（忽略提交） |
 
-Debug 仅连接 Metro；Release 仅加载 HAP 的 `rawfile/bundle.harmony.js`，不尝试连接 Metro。发布时 bundle 在缓存暂存目录生成，成功后替换对应交付目录，避免删除的图片残留。宿主 `rawfile/` 全部归本流程管理，不手写文件。构建 Release 后可停止 Metro、安装 HAP、强制结束应用再启动，验证离线加载。
+Debug 连接 Metro。Release 从 HAP 的 `rawfile/bundle.harmony.js` 离线启动，首次挂载页面时由 `HybridPageLoader` 在当前 Hermes 实例中执行 `rawfile/pages/<id>.js`。发布时 bundle 在缓存暂存目录生成，成功后替换对应交付目录。宿主 `rawfile/` 由构建流程管理。构建 Release 后可停止 Metro、安装 HAP、强制结束应用再启动，验证离线加载。
 
 鸿蒙生产 bundle 使用专用 asset plugin，将资源元数据中的隐藏 `.pnpm` 目录转换为 `pnpm`；JS 引用与图片复制使用相同路径，避免 hvigor 过滤隐藏目录后丢失图片。开发 Metro 使用原路径，继续正常从源文件提供图片。
 

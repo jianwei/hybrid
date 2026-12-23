@@ -1,9 +1,13 @@
 import { defineConfig, type UserConfigExport } from '@tarojs/cli'
 import { resolve } from 'node:path'
+import { readBuildVersion } from '../build-version.cjs'
 import devConfig from './dev'
-import prodConfig from './prod'
+import { createH5ProdConfig } from './prod'
 
 type H5DesignWidthInput = string | number | { file?: string } | undefined
+
+// Taro CLI 的单包构建不能清空或覆盖原生宿主使用的分包和清单。
+const standaloneRnRoot = '../../dist/rn/standalone'
 
 /**
  * 按样式来源选择 H5 设计基准，保留 Taroify 自带的 750 设计体系
@@ -27,7 +31,7 @@ export default defineConfig<'webpack5'>(async (merge) => {
       828: 1.81 / 2
     },
     sourceRoot: 'src',
-    outputRoot: `../../dist/${process.env.TARO_ENV ?? 'h5'}`,
+    outputRoot: process.env.TARO_ENV === 'rn' ? standaloneRnRoot : `../../dist/${process.env.TARO_ENV ?? 'h5'}`,
     plugins: [
       "@tarojs/plugin-generator",
       "@tarojs/plugin-platform-harmony-cpp"
@@ -121,10 +125,10 @@ export default defineConfig<'webpack5'>(async (merge) => {
     rn: {
       appName: 'HybridApp',
       output: {
-        ios: '../../dist/ios/bundle/main.jsbundle',
-        iosAssetsDest: '../../dist/ios/bundle',
-        android: '../../dist/rn/android/index.android.bundle',
-        androidAssetsDest: '../../dist/rn/android'
+        ios: `${standaloneRnRoot}/ios/main.jsbundle`,
+        iosAssetsDest: `${standaloneRnRoot}/ios`,
+        android: `${standaloneRnRoot}/android/index.android.bundle`,
+        androidAssetsDest: `${standaloneRnRoot}/android`
       },
       postcss: {
         cssModules: {
@@ -148,6 +152,8 @@ export default defineConfig<'webpack5'>(async (merge) => {
     // 本地开发构建配置（不混淆压缩）
     return merge({}, baseConfig, devConfig)
   }
-  // 生产构建配置（默认开启压缩混淆等）
-  return merge({}, baseConfig, prodConfig)
+  if (process.env.TARO_ENV === 'h5') {
+    return merge({}, baseConfig, createH5ProdConfig(readBuildVersion(), process.env.H5_ASSET_BASE_URL))
+  }
+  return baseConfig
 })

@@ -1,13 +1,13 @@
 # Android 客户端规则
 
-Android 宿主位于 `apps/android`，加载 `apps/taro` 的 React Native 内容；使用 RN 0.72.5、Expo 49 和 Hermes，关闭新架构，不使用 Flipper。应用 ID `com.tuniu.hybrid`，最低支持 API 21，目标/编译 API 34。
+Android 宿主位于 `apps/android`，加载 `apps/taro` 的 React Native 内容；使用 RN 0.72.5、Expo 49 和 Hermes，关闭新架构，不使用 Flipper。应用 ID `com.jianwei.hybrid`，最低支持 API 21，目标/编译 API 34。
 
 ## 构建与运行
 
 在仓库根目录执行：
 
 - `pnpm run dev:android`：启动 Metro、选择或启动模拟器（`ANDROID_AVD` 指定 AVD 名或序列号）、按当前设备 ABI 增量构建 Debug APK、安装并启动；Debug 运行时从 Metro 加载 JS。
-- `pnpm build:android`：仅编译 JS bundle，输出 `dist/rn/android/index.android.bundle` 与资源。
+- `pnpm build:android`：在 `dist/rn/android/` 输出 `index.android.bundle`、`pages/*.js`、静态资源与 `manifest.json`，不构建 APK。
 - `pnpm build:android:apk`：先更新 bundle，再生成内嵌 bundle 的 Release APK `dist/rn/android/app/release/HybridApp.apk`。
 
 Gradle 8.0.1 由 wrapper 下载（distributionUrl 使用腾讯镜像，官方源国内不可达）；Gradle 用户目录入口为 `.cache/android/gradle`，构建中间文件保存在 `.cache/android/build/`，交付物复制到 `dist/rn/android/` 对应子目录，均不提交。软件与 SDK 组件版本见 [软件要求](../../docs/requirements.md)，详细行为见 [Android 宿主说明](../../apps/android/README.md)。

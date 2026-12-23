@@ -58,7 +58,7 @@ xcrun simctl spawn booted log stream --level debug --predicate 'process == "Hybr
 | `pnpm build:ios:app` | 先更新 RN bundle，再构建无需签名的 Release 模拟器 App |
 | `pnpm build:ios:ipa` | 更新 RN bundle，使用 `iphoneos` 执行 Release Archive 并导出签名 IPA |
 
-Debug 通过 Metro 加载 JavaScript，适合 Fast Refresh、JS 调试和原生断点；Release 将 `dist/rn/ios/bundle/` 中的 `main.jsbundle` 与资源嵌入 App，可离线运行，不依赖 Metro。修改页面后验证 Release 时，必须重新运行 `pnpm build:ios` 或包含该步骤的 App/IPA 构建命令。
+Debug 通过 Metro 加载 JavaScript，适合 Fast Refresh、JS 调试和原生断点。Release 将 `dist/rn/ios/bundle/` 中的 `main.jsbundle`、`pages/*.js` 与资源嵌入 App，可离线运行。修改页面后验证 Release 时，必须重新运行 `pnpm build:ios` 或包含该步骤的 App/IPA 构建命令。
 
 ## 真机 IPA
 

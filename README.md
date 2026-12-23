@@ -34,15 +34,28 @@ pnpm build:h5
 pnpm build:weapp
 ```
 
-本机内网源返回 502 时，可在安装命令追加 `--registry=https://registry.npmjs.org` 临时使用 npm 官方源。
-
-根快捷命令当前指向 `taro` workspace。运行子项目未在根目录暴露的脚本时使用：
+运行子项目未在根目录暴露的脚本时使用：
 
 ```sh
 pnpm --filter taro run <脚本名>
 ```
 
 Taro 的平台脚本、配置入口、构建产物和依赖兼容范围见 [Taro 应用说明](apps/taro/README.md)。
+
+## 公共构建与验证
+
+| 根目录命令 | 用途 |
+| --- | --- |
+| `pnpm build` | 依次构建 H5、iOS RN、Android RN 和鸿蒙 RN，任一步失败即停止 |
+| `pnpm build:rn` | 仅构建三端 RN 基础包、页面分包、资源和清单，不生成原生安装包 |
+| `pnpm test` | 验证版本、H5 资源配置和 RN 页面注册，无需预先构建 |
+| `pnpm test:rn` | 在三端 RN 构建后核对模块注册、清单、文件大小、摘要和页面依赖 |
+
+`pnpm build:h5` 在 `dist/version.txt` 写入 14 位北京时间戳。单独构建 RN 时复用该版本，文件缺失时自动初始化。要发布同一版本的 H5 和 RN 资源，运行 `pnpm build`。H5 默认从站点根目录加载资源，可通过 `H5_ASSET_BASE_URL` 指定 HTTPS 静态资源目录。
+
+各端在 `dist/rn/<平台>/manifest.json` 记录版本、基础包、页面和文件列表。示例页 `pages.example.requiredFiles` 依次列出基础包、页面代码和依赖资源，路径相对清单所在目录。Debug 从 Metro 加载，Release 由 `HybridPageLoader` 按需加载安装包内的页面。详见 [RN 页面分包](apps/taro/README.md#rn-页面分包)。
+
+Android、iOS 和鸿蒙 C-API 宿主默认使用 `com.jianwei.hybrid`，独立鸿蒙 RN 宿主使用 `com.jianwei.hybrid.rn`。切换应用标识后，原安装的应用与本次安装的应用各自保留数据。
 
 ## iOS 宿主
 
@@ -98,29 +111,29 @@ pnpm build:harmony:rn        # 仅生成 harmony bundle 和资源
 pnpm build:harmony:rn:app    # 生成内嵌 bundle 的离线 Release HAP
 ```
 
-产物在 `dist/harmony-rn/`，日志在 `.cache/harmony-rn/`。Debug 连接 8081 Metro，Ctrl-C 清理本次服务，Release 从 HAP 加载。支持的原生能力、签名边界与具体环境变量见 [鸿蒙 RN 宿主说明](apps/harmonyos-rn/README.md)。现有 `harmony_cpp` 命令继续使用原宿主。
+产物在 `dist/rn/harmony/`，日志在 `.cache/harmony-rn/`。Debug 连接 8081 Metro，Ctrl-C 清理本次服务，Release 从 HAP 加载。支持的原生能力、签名边界与具体环境变量见 [鸿蒙 RN 宿主说明](apps/harmonyos-rn/README.md)。现有 `harmony_cpp` 命令继续使用原宿主。
 
 ## 构建产物
 
-所有交付物统一放在仓库根目录 `dist/<App 或交付目标>/`，一级子目录直接使用 `h5`、`weapp`、`ios` 等交付目标，不增加源码工程层级，各目标互不覆盖：
+交付物统一放在仓库根目录 `dist/`。RN 三端按平台写入 `dist/rn/` 下的独立目录，其他目标沿用 `dist/<平台>/`。
 
 | 命令 | 输出位置 |
 | --- | --- |
 | `pnpm build:h5` | `dist/h5/` |
 | `pnpm build:weapp` | `dist/weapp/` |
-| `pnpm build:ios` | `dist/ios/bundle/` |
-| `pnpm run dev:ios` | `dist/ios/app/Debug-iphonesimulator/HybridApp.app`（运行时从 Metro 加载 JS） |
-| `pnpm build:ios:app` | `dist/ios/bundle/`、`dist/ios/app/Release-iphonesimulator/HybridApp.app` |
-| `IOS_TEAM_ID=你的团队ID pnpm build:ios:ipa` | `dist/ios/bundle/`、`dist/ios/archive/HybridApp.xcarchive/`、`dist/ios/ipa/*.ipa` |
+| `pnpm build:ios` | `dist/rn/ios/bundle/` |
+| `pnpm run dev:ios` | `dist/rn/ios/app/Debug-iphonesimulator/HybridApp.app`（运行时从 Metro 加载 JS） |
+| `pnpm build:ios:app` | `dist/rn/ios/bundle/`、`dist/rn/ios/app/Release-iphonesimulator/HybridApp.app` |
+| `IOS_TEAM_ID=你的团队ID pnpm build:ios:ipa` | `dist/rn/ios/bundle/`、`dist/rn/ios/archive/HybridApp.xcarchive/`、`dist/rn/ios/ipa/*.ipa` |
 | `pnpm build:android` | `dist/rn/android/index.android.bundle` 与资源 |
 | `pnpm run dev:android` | `dist/rn/android/app/debug/HybridApp-debug.apk`（运行时从 Metro 加载 JS） |
 | `pnpm build:android:apk` | `dist/rn/android/`、`dist/rn/android/app/release/HybridApp.apk` |
 | `pnpm build:harmony` | 注入 `apps/harmonyos/entry/src/main/ets/`（不经 `dist/`） |
 | `pnpm build:harmony:app` | `dist/harmony/app/HybridApp-debug.hap`（未签名，供模拟器） |
 | `pnpm dev:harmony` | 同上 HAP，并安装到鸿蒙模拟器运行 |
-| `pnpm build:harmony:rn` | `dist/harmony-rn/bundle/` |
-| `pnpm dev:harmony:rn` | `dist/harmony-rn/app/debug/HybridApp-debug.hap` |
-| `pnpm build:harmony:rn:app` | `dist/harmony-rn/app/release/HybridApp-release.hap` |
+| `pnpm build:harmony:rn` | `dist/rn/harmony/bundle/` |
+| `pnpm dev:harmony:rn` | `dist/rn/harmony/app/debug/HybridApp-debug.hap` |
+| `pnpm build:harmony:rn:app` | `dist/rn/harmony/app/release/HybridApp-release.hap` |
 
 其他 Taro 平台使用 `dist/<平台>/`。iOS 原生脚本把 Xcode 缓存保存在 `.cache/ios/`，Android 使用 `.cache/android/gradle` 作为 Gradle 用户目录，构建中间文件保存在 `.cache/android/build/`，鸿蒙脚本把构建日志保存在 `.cache/harmony/`，成功后将原生产物复制到对应交付目录。`dist/` 和 `.cache/` 均不提交。
 

@@ -1,4 +1,4 @@
-package com.tuniu.hybrid
+package com.jianwei.hybrid
 
 import android.app.Application
 import android.content.res.Configuration
@@ -16,7 +16,9 @@ class MainApplication : Application(), ReactApplication {
 
   private val nativeHost: ReactNativeHost =
       ReactNativeHostWrapper(this, object : DefaultReactNativeHost(this) {
-        override fun getPackages(): List<ReactPackage> = PackageList(this).packages
+        override fun getPackages(): List<ReactPackage> = PackageList(this).packages.apply {
+          if (!BuildConfig.DEBUG) add(HybridPageLoaderPackage())
+        }
 
         override fun getJSMainModuleName(): String = "index"
 

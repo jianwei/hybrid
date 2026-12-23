@@ -1,4 +1,4 @@
-package com.tuniu.hybrid
+package com.jianwei.hybrid
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate

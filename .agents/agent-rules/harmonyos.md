@@ -1,6 +1,6 @@
 # 鸿蒙客户端规则
 
-现有 Taro C-API 宿主位于 `apps/harmonyos`（Stage 模型，最低兼容 API 14，包名 `com.tuniu.hybrid`），采用 Taro 官方 C-API 方案（`@tarojs/plugin-platform-harmony-cpp`）：`apps/taro` 页面经 Vite 编译为 ArkTS/C-API 运行时代码并注入宿主 `entry` HAP。该链路与 RN 宿主（iOS/Android）完全独立，不涉及 react-native 与 expo 依赖。
+现有 Taro C-API 宿主位于 `apps/harmonyos`（Stage 模型，最低兼容 API 14，包名 `com.jianwei.hybrid`），采用 Taro 官方 C-API 方案（`@tarojs/plugin-platform-harmony-cpp`）：`apps/taro` 页面经 Vite 编译为 ArkTS/C-API 运行时代码并注入宿主 `entry` HAP。该链路与 RN 宿主（iOS/Android）完全独立，不涉及 react-native 与 expo 依赖。
 
 ## 构建与运行
 
@@ -8,7 +8,7 @@
 
 - `pnpm build:harmony`：编译 Taro 页面（Vite），注入 `apps/harmonyos/entry/src/main/ets/` 并复制运行时 HAR 到 `apps/harmonyos/static/`；此步骤不需要鸿蒙环境。
 - `pnpm build:harmony:app`：先执行上面的编译，再经 ohpm + hvigor 生成未签名 HAP，输出 `dist/harmony/app/HybridApp-debug.hap`。
-- `pnpm dev:harmony`：完整调试链路——编译、组装 HAP、启动/复用 `HybridOS_Phone` 模拟器（带窗口，`HARMONY_EMULATOR` 可指定其他）、hdc 安装并 `aa start -b com.tuniu.hybrid -a app -m default` 拉起应用。
+- `pnpm dev:harmony`：完整调试链路——编译、组装 HAP、启动/复用 `HybridOS_Phone` 模拟器（带窗口，`HARMONY_EMULATOR` 可指定其他）、hdc 安装并 `aa start -b com.jianwei.hybrid -a app -m default` 拉起应用。
 - `pnpm dev:harmony:noWindow`：同上，但模拟器以 `-noWindow` 无窗口模式启动，供自动化测试使用（通过 hdc/截图验证）。
 - `pnpm --filter taro run dev:harmony`：watch 模式持续编译注入（鸿蒙端为静态打包，页面变更后仍需重新组装安装才能生效）。
 
@@ -30,7 +30,7 @@
 
 ## 独立 RN 宿主
 
-`apps/harmonyos-rn` 使用 RNOH 0.72.140 / RN 0.72.5 / Hermes / C-API，包名 `com.tuniu.hybrid.rn`，详细命令及能力边界以 [RN 宿主说明](../../apps/harmonyos-rn/README.md) 为准。`dev:harmony:rn` 与 `dev:harmony:rn:noWindow` 编排 Metro、设备、Debug HAP；`build:harmony:rn` 只生成 bundle，`build:harmony:rn:app` 生成内嵌 bundle 的 Release HAP。产物和缓存分别为 `dist/rn/harmony/`、`.cache/harmony-rn/`；bundle 放在 `dist/rn/harmony/bundle/`，HAP 放在 `dist/rn/harmony/app/`。
+`apps/harmonyos-rn` 使用 RNOH 0.72.140 / RN 0.72.5 / Hermes / C-API，包名 `com.jianwei.hybrid.rn`，详细命令及能力边界以 [RN 宿主说明](../../apps/harmonyos-rn/README.md) 为准。`dev:harmony:rn` 与 `dev:harmony:rn:noWindow` 编排 Metro、设备、Debug HAP；`build:harmony:rn` 只生成 bundle，`build:harmony:rn:app` 生成内嵌 bundle 的 Release HAP。产物和缓存分别为 `dist/rn/harmony/`、`.cache/harmony-rn/`；bundle 放在 `dist/rn/harmony/bundle/`，HAP 放在 `dist/rn/harmony/app/`。
 
 - Debug 仅使用 Metro，Release 仅使用内嵌 rawfile；验证时分别检查设备首页、生命周期、Fast Refresh 和关闭 Metro 后的离线启动。
 - 使用 npm 固定版本随附 release HAR（当前仅 arm64-v8a），构建前执行 ohpm 与手势 Codegen。不要手改 oh_modules、生成的 C++ 或 rawfile。

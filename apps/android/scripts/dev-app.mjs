@@ -13,7 +13,7 @@ const gradleUserHome = resolve(cacheDir, 'gradle')
 const builtApk = resolve(cacheDir, 'build/app/outputs/apk/debug/app-debug.apk')
 const outputDir = resolve(repoDir, 'dist/rn/android/app/debug')
 const outputApk = resolve(outputDir, 'HybridApp-debug.apk')
-const packageId = 'com.tuniu.hybrid'
+const packageId = 'com.jianwei.hybrid'
 const childGroups = new Set()
 let stopping = false
 

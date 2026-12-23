@@ -25,6 +25,14 @@ buildscript {
 // 实际依赖版本由 RN Gradle Plugin 统一替换为 Maven Central 的 react-android。
 ext.reactNativeAndroidRoot = file("${rootDir}/../taro/node_modules/react-native/android")
 
+// Expo 的 C++ 断言会把源码路径写进调试库。使用仓库相对路径，避免带入本机目录。
+def workspaceRoot = rootDir.toPath().resolve('../..').toRealPath()
+project(':expo-modules-core').plugins.withId('com.android.library') {
+    project(':expo-modules-core').android.defaultConfig.externalNativeBuild.cmake {
+        cppFlags "-ffile-prefix-map=${workspaceRoot}=."
+    }
+}
+
 allprojects {
     // 原生构建中间文件统一放入根目录 .cache/android/；交付物由脚本复制到 dist/rn/android/。
     buildDir = "${rootDir}/../../.cache/android/build/${project.name}"
