@@ -1,0 +1,136 @@
+import javax.inject.Inject
+
+apply plugin: "com.android.application"
+apply plugin: "org.jetbrains.kotlin.android"
+apply plugin: "com.facebook.react"
+
+// JS 工程位于同级的 apps/taro，node 解析均以该目录为 cwd。
+def taroDir = rootDir.toPath().resolveSibling('taro').toFile()
+def resolveFromTaro = { String script ->
+    ["node", "--print", script].execute(null, taroDir).text.trim()
+}
+
+react {
+    // JS 工程根（package.json 所在目录），Metro/bundle/codegen 命令在此执行。
+    root = taroDir
+    reactNativeDir = new File(resolveFromTaro("require.resolve('react-native/package.json')")).parentFile
+    codegenDir = new File(resolveFromTaro("require.resolve('@react-native/codegen/package.json', { paths: [require.resolve('react-native/package.json')] })")).parentFile
+    entryFile = new File(taroDir, 'index.js')
+    // Release 的 JS 由仓库打包命令生成，跳过 RN Gradle Plugin 的 Metro 任务。
+    debuggableVariants = ['debug', 'release']
+}
+
+abstract class PrepareHybridRnBundle extends DefaultTask {
+    @InputFiles
+    @PathSensitive(PathSensitivity.RELATIVE)
+    abstract ConfigurableFileCollection getBundleFiles()
+
+    @InputFiles
+    @PathSensitive(PathSensitivity.RELATIVE)
+    abstract ConfigurableFileCollection getResourceFiles()
+
+    @OutputDirectory
+    abstract DirectoryProperty getAssetsDirectory()
+
+    @OutputDirectory
+    abstract DirectoryProperty getResourceDirectory()
+
+    @Inject
+    abstract FileSystemOperations getFileSystemOperations()
+
+    @TaskAction
+    void prepare() {
+        def files = bundleFiles.files
+        if (!files.any { it.name == 'index.android.bundle' && it.length() > 0 } ||
+            !files.any { it.name.endsWith('.js') && it.length() > 0 }) {
+            throw new GradleException('缺少 Android RN 基础包或页面分包，请在仓库根目录运行 pnpm build:android。')
+        }
+        fileSystemOperations.sync {
+            from(bundleFiles)
+            into(assetsDirectory)
+        }
+        fileSystemOperations.sync {
+            from(resourceFiles)
+            into(resourceDirectory)
+        }
+    }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType('release')) { variant ->
+        def output = rootProject.file('../../dist/rn/android')
+        def prepareBundle = tasks.register('prepareHybridReleaseRnBundle', PrepareHybridRnBundle) {
+            bundleFiles.from(fileTree(output) { include 'index.android.bundle', 'pages/*.js' })
+            resourceFiles.from(fileTree(output) { include 'drawable*/**', 'raw*/**', 'font*/**' })
+            assetsDirectory.set(layout.buildDirectory.dir('generated/hybridRn/release/assets'))
+            resourceDirectory.set(layout.buildDirectory.dir('generated/hybridRn/release/res'))
+        }
+        variant.sources.assets.addGeneratedSourceDirectory(prepareBundle) { it.assetsDirectory }
+        variant.sources.res.addGeneratedSourceDirectory(prepareBundle) { it.resourceDirectory }
+    }
+}
+
+/**
+ * Set this to true to Run Proguard on Release builds to minify the Java bytecode.
+ */
+def enableProguardInReleaseBuilds = false
+
+/**
+ * The preferred build flavor of JavaScriptCore (JSC)
+ *
+ * For example, to use the international variant, you can use:
+ * `def jscFlavor = 'org.webkit:android-jsc-intl:+'`
+ */
+def jscFlavor = 'org.webkit:android-jsc:+'
+
+android {
+    ndkVersion rootProject.ext.ndkVersion
+    buildToolsVersion rootProject.ext.buildToolsVersion
+    compileSdk rootProject.ext.compileSdkVersion
+
+    namespace "com.jianwei.hybrid"
+    defaultConfig {
+        applicationId "com.jianwei.hybrid"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 1
+        versionName "1.0"
+    }
+    signingConfigs {
+        debug {
+            storeFile file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+        }
+        release {
+            // Caution! In production, you need to generate your own keystore file.
+            // see https://reactnative.dev/docs/signed-apk-android.
+            signingConfig signingConfigs.debug
+            minifyEnabled enableProguardInReleaseBuilds
+            proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
+        }
+    }
+}
+
+dependencies {
+    // The version of react-native is set by the React Native Gradle Plugin
+    implementation("com.facebook.react:react-android")
+
+    implementation 'com.facebook.fresco:animated-gif:2.5.0'
+
+    if (hermesEnabled.toBoolean()) {
+        implementation("com.facebook.react:hermes-android")
+    } else {
+        implementation jscFlavor
+    }
+}
+
+// RN 0.72 官方自动链接脚本（与 settings.gradle 使用同一仓库内副本），以 apps/taro 为 JS 根。
+apply from: rootProject.file('scripts/native_modules.gradle')
+applyNativeModulesAppBuildGradle(project)

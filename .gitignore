@@ -21,3 +21,41 @@ rad.json
 *.flf
 #Test results file
 TestResults.xml
+
+# pnpm 工作区依赖
+node_modules/
+
+# 全仓构建交付物和构建缓存
+/dist/
+/.cache/
+
+# Android 宿主本机配置与 Gradle 工程缓存
+apps/android/local.properties
+apps/android/.gradle/
+# settings.gradle 自动创建的 node_modules 软链
+apps/android/node_modules
+
+# HarmonyOS 宿主：Taro 编译注入产物、ohpm 依赖与 hvigor 中间文件
+apps/harmonyos/entry/src/main/ets/
+apps/harmonyos/entry/src/main/resources/rawfile/
+apps/harmonyos/static/
+apps/harmonyos/oh_modules/
+apps/harmonyos/**/oh_modules/
+apps/harmonyos/.hvigor/
+apps/harmonyos/**/build/
+apps/harmonyos/local.properties
+apps/harmonyos/.preview/
+# hvigor 误在仓库根目录运行时生成的缓存
+/.hvigor/
+# Gradle 9 意外生成的工程级报告目录（构建中间文件实际在 .cache/android/）
+apps/android/build/
+
+# 独立 RNOH 宿主：原生依赖、内嵌 bundle 与编译缓存
+apps/harmonyos-rn/**/oh_modules/
+apps/harmonyos-rn/.hvigor/
+apps/harmonyos-rn/**/build/
+apps/harmonyos-rn/entry/.cxx/
+apps/harmonyos-rn/entry/src/main/resources/rawfile/
+apps/harmonyos-rn/local.properties
+apps/harmonyos-rn/.preview/
+apps/harmonyos-rn/entry/src/main/cpp/generated/
