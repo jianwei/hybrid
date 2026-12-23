@@ -10,7 +10,9 @@ Android 宿主位于 `apps/android`，加载 `apps/taro` 的 React Native 内容
 - `pnpm build:android`：仅编译 JS bundle，输出 `dist/rn/android/index.android.bundle` 与资源。
 - `pnpm build:android:apk`：先更新 bundle，再生成内嵌 bundle 的 Release APK `dist/rn/android/app/release/HybridApp.apk`。
 
-Gradle 8.0.1 由 wrapper 下载（distributionUrl 使用腾讯镜像，官方源国内不可达）；Gradle 缓存与构建中间文件在 `.cache/android/`，交付物复制到 `dist/rn/android/` 对应子目录，均不提交。软件与 SDK 组件版本见 [软件要求](../../docs/requirements.md)，详细行为见 [Android 宿主说明](../../apps/android/README.md)。
+Gradle 8.0.1 由 wrapper 下载（distributionUrl 使用腾讯镜像，官方源国内不可达）；Gradle 用户目录入口为 `.cache/android/gradle`，构建中间文件保存在 `.cache/android/build/`，交付物复制到 `dist/rn/android/` 对应子目录，均不提交。软件与 SDK 组件版本见 [软件要求](../../docs/requirements.md)，详细行为见 [Android 宿主说明](../../apps/android/README.md)。
+
+接入、迁移或清理共享缓存时，先读[项目缓存 Skill](../skills/hybrid-gradle-cache/SKILL.md)。本机可将 `.cache/android/gradle` 软链接到 `~/.hybrid_cache/gradle`。清理项目时保留该链接和公共目录，禁止将整个 `.cache` 或 `.cache/android/build` 跨项目共用。
 
 ## monorepo 适配约定
 

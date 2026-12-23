@@ -15,6 +15,22 @@ pnpm install --frozen-lockfile --strict-peer-dependencies
 
 JS 和原生库版本统一声明在 `apps/taro/package.json`；Gradle 通过仓库内脚本从该目录执行 RN 与 Expo 的 autolinking。SDK 位置按 `ANDROID_HOME` → `ANDROID_SDK_ROOT` → `~/Library/Android/sdk` → Homebrew 命令行工具目录（`/opt/homebrew/share/android-commandlinetools`）顺序解析。Gradle 8.0.1 由 wrapper 自动下载，distributionUrl 使用腾讯镜像（官方 services.gradle.org 在国内网络不可达）；`node_modules` 指向 `../taro/node_modules` 的软链由 `settings.gradle` 自动创建，无需手动维护。
 
+## 共享 Gradle 缓存
+
+Debug 和 Release 脚本都把 `GRADLE_USER_HOME` 设为仓库内的 `.cache/android/gradle`。同一用户的可信仓库可将这个入口软链接到 `~/.hybrid_cache/gradle`，复用 Wrapper 发行版和依赖。共享范围包括该目录内的用户配置和初始化脚本。新克隆的仓库不会自动创建软链接。
+
+在仓库根目录执行以下命令。已有目录或链接时会跳过创建，请先核对其内容和指向。
+
+```sh
+mkdir -p "$HOME/.hybrid_cache/gradle" .cache/android
+if [ ! -e .cache/android/gradle ] && [ ! -L .cache/android/gradle ]; then
+  ln -s "$HOME/.hybrid_cache/gradle" .cache/android/gradle
+fi
+ls -ld .cache/android/gradle
+```
+
+已有独立缓存时，先停止相关构建和 Gradle 守护进程，将旧目录移到同级备份位置，再执行上面的命令。确认共享缓存可用后再清理备份。清理单个项目时只处理本仓库的 `.cache/android/build/` 等中间产物，保留软链接和公共目录。
+
 ## Debug 开发
 
 ```sh

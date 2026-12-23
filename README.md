@@ -122,7 +122,9 @@ pnpm build:harmony:rn:app    # 生成内嵌 bundle 的离线 Release HAP
 | `pnpm dev:harmony:rn` | `dist/harmony-rn/app/debug/HybridApp-debug.hap` |
 | `pnpm build:harmony:rn:app` | `dist/harmony-rn/app/release/HybridApp-release.hap` |
 
-其他 Taro 平台使用 `dist/<平台>/`。iOS 原生脚本把 Xcode 缓存保存在 `.cache/ios/`，Android 原生脚本把 Gradle 缓存与中间文件保存在 `.cache/android/`，鸿蒙脚本把构建日志保存在 `.cache/harmony/`，成功后将原生产物复制到对应交付目录。`dist/` 和 `.cache/` 均不提交。
+其他 Taro 平台使用 `dist/<平台>/`。iOS 原生脚本把 Xcode 缓存保存在 `.cache/ios/`，Android 使用 `.cache/android/gradle` 作为 Gradle 用户目录，构建中间文件保存在 `.cache/android/build/`，鸿蒙脚本把构建日志保存在 `.cache/harmony/`，成功后将原生产物复制到对应交付目录。`dist/` 和 `.cache/` 均不提交。
+
+同一用户的多个可信仓库可将 `.cache/android/gradle` 软链接到 `~/.hybrid_cache/gradle`。各仓库独立保留编译中间文件和日志。接入和清理步骤见 [共享 Gradle 缓存](apps/android/README.md#共享-gradle-缓存)。
 
 ## 工作区约定
 
